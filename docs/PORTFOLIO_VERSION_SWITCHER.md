@@ -1,20 +1,21 @@
 # RSCH / MENU public comparison
 
-The active options on main are RSCH and MENU. RSCH remains the default and
-retains the full single-page portfolio. MENU provides focused pages. The
-standalone V3 branch remains published, but is no longer a comparison option;
-legacy `version=v3` requests fall back to RSCH.
+On the public routes, CSS displays the RSCH header at 1280 CSS pixels and above,
+and MENU's bottom navigation and category shortcuts below 1280 CSS pixels.
+Both layouts share the page content and URLs. The explicit `version` parameter
+forces a layout for review and shows the comparison selector. Legacy `version=v3`
+requests on the homepage fall back to the RSCH preview.
 
 ## URLs and destinations
 
-| Content | RSCH | MENU |
-| --- | --- | --- |
-| Overview | `/?version=rsch` | `/?version=menu` |
-| Professional work | `/?version=rsch#projects` | `/work?version=menu` |
-| Scientific contribution | `/?version=rsch#academic-service` | `/research?version=menu` |
-| Personal projects | `/?version=rsch#personal-projects` | `/personal?version=menu` |
-| Profile / experience | `/?version=rsch#about` | `/about?version=menu` |
-| Contact | `/?version=rsch#contact` | `/contact?version=menu` |
+| Content | Public URL | RSCH preview | MENU preview |
+| --- | --- | --- | --- |
+| Overview | `/` | `/?version=rsch` | `/?version=menu` |
+| Professional work | `/work` | `/work?version=rsch` | `/work?version=menu` |
+| Scientific contribution | `/research#academic-service` | `/research?version=rsch#academic-service` | `/research?version=menu#academic-service` |
+| Personal projects | `/personal` | `/personal?version=rsch` | `/personal?version=menu` |
+| Profile | `/about` | `/about?version=rsch` | `/about?version=menu` |
+| Contact | `/about#contact` | `/about?version=rsch#contact` | `/about?version=menu#contact` |
 
 Case URLs are shared and choose the presentation with the version parameter.
 The switch maps a section to its corresponding page, retains valid case paths,
@@ -40,10 +41,9 @@ node scripts/sync-menu-snapshot.cjs myung-portafolio-menu
 npm run build
 ```
 
-`MenuEnvironment` provides the URL adapter and optional comparison control. MENU
-itself has no dependency on the public selector. The public wrapper adds the
-selector and a CSS offset for its extra header row. No iframe or second remote
-site is needed for the published view.
+`MenuEnvironment` provides the URL adapter for the explicit MENU preview.
+The public wrapper renders one copy of the content and uses CSS to choose the
+visible navigation at the breakpoint.
 
 ## Checks
 

@@ -5,9 +5,9 @@ import { Briefcase, Calendar, Building2, MapPin, ChevronRight } from 'lucide-rea
 import portfolioData from '../../portfolio_data.json';
 import { portfolio, getCategoryLabel } from '@/lib/portfolio';
 import type { PortfolioVersion } from '@/types';
-import { DEFAULT_PORTFOLIO_VERSION, getPresentation, sectionNumber, withPortfolioVersion } from '@/lib/portfolio-versions';
+import { DEFAULT_PORTFOLIO_VERSION, getPresentation, sectionNumber, withPortfolioVersion, type PortfolioLinkVersion } from '@/lib/portfolio-versions';
 
-export const ExperienceTimeline: React.FC<{ version?: PortfolioVersion }> = ({ version = DEFAULT_PORTFOLIO_VERSION }) => {
+export const ExperienceTimeline: React.FC<{ version?: PortfolioVersion; linkVersion?: PortfolioLinkVersion }> = ({ version = DEFAULT_PORTFOLIO_VERSION, linkVersion = version }) => {
   const [activeFilter, setActiveFilter] = useState<'all' | 'data' | 'software' | 'robotics'>('all');
   const { experience } = portfolioData;
 
@@ -132,7 +132,7 @@ export const ExperienceTimeline: React.FC<{ version?: PortfolioVersion }> = ({ v
               </div>
 
               {exp.contributions.length > 2 && <details className="mb-5"><summary className="cursor-pointer rounded text-xs font-medium text-cyan-300">More contributions</summary><ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-400">{exp.contributions.slice(2).map((point) => <li key={point}>{point}</li>)}</ul></details>}
-              {portfolio.projects.filter((project) => project.experienceIds.includes(exp.id)).map((project) => <a key={project.id} href={withPortfolioVersion(`/projects/${project.id}`, version)} className="mb-5 inline-block rounded text-sm text-cyan-300 hover:text-cyan-100">Related case: {project.title} →</a>)}
+              {portfolio.projects.filter((project) => project.experienceIds.includes(exp.id)).map((project) => <a key={project.id} href={withPortfolioVersion(`/projects/${project.id}`, linkVersion)} className="mb-5 inline-block rounded text-sm text-cyan-300 hover:text-cyan-100">Related case: {project.title} →</a>)}
 
               {/* Technologies */}
               <div className="flex flex-wrap gap-1.5 pt-3 border-t border-slate-800">

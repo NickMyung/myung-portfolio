@@ -2,10 +2,10 @@ import { ArrowUpRight } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { getAreaStyle } from '@/lib/portfolio';
 import { ProjectVisual } from '@/components/ProjectVisual';
-import type { PortfolioVersion, ProjectItem } from '@/types';
-import { DEFAULT_PORTFOLIO_VERSION, withPortfolioVersion } from '@/lib/portfolio-versions';
+import type { ProjectItem } from '@/types';
+import { DEFAULT_PORTFOLIO_VERSION, withPortfolioVersion, type PortfolioLinkVersion } from '@/lib/portfolio-versions';
 
-export function ProjectCard({ project, version = DEFAULT_PORTFOLIO_VERSION }: { project: ProjectItem; version?: PortfolioVersion }) {
+export function ProjectCard({ project, version = DEFAULT_PORTFOLIO_VERSION }: { project: ProjectItem; version?: PortfolioLinkVersion }) {
   const style = getAreaStyle(project.category);
   const preview = project.preview;
   const context = project.business ?? project.context;

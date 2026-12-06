@@ -1,4 +1,11 @@
-import MenuPage from '@/menu/app/personal/page';
-import { MenuComparison } from '@/components/MenuComparison';
+import { PortfolioCategoryPage } from '@/components/PortfolioCategoryPage';
+import { PersonalProjects } from '@/components/PersonalProjects';
+import type { VersionSearchParams } from '@/lib/portfolio-versions';
+import { resolveCategoryVersion } from '@/lib/comparison-routing';
+
 export { metadata } from '@/menu/app/personal/page';
-export default function Page(){return <MenuComparison><MenuPage /></MenuComparison>;}
+
+export default function Page({ searchParams }: { searchParams: VersionSearchParams }) {
+  const version = resolveCategoryVersion(searchParams.version);
+  return <PortfolioCategoryPage version={version}><PersonalProjects version={version} asPage /></PortfolioCategoryPage>;
+}

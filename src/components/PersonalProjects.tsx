@@ -2,13 +2,15 @@ import { ArrowUpRight, AudioLines } from 'lucide-react';
 import { portfolio } from '@/lib/portfolio';
 import { personalProjectHref } from '@/lib/personal-projects';
 import { Reveal } from '@/components/Reveal';
+import type { PortfolioLinkVersion } from '@/lib/portfolio-versions';
 
-export function PersonalProjects({ version }: { version?: 'v3' | 'rsch' }) {
-  return <section id="personal-projects" aria-labelledby="personal-projects-title" className="section-spacing border-t border-slate-800/80">
+export function PersonalProjects({ version, asPage = false }: { version?: PortfolioLinkVersion; asPage?: boolean }) {
+  const Title = asPage ? 'h1' : 'h2';
+  return <section id="personal-projects" aria-labelledby="personal-projects-title" className={`${asPage ? 'menu-page-top pb-16 sm:pb-24' : 'section-spacing'} border-t border-slate-800/80`}>
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <Reveal className="max-w-2xl">
         <p className="section-eyebrow">Independent explorations</p>
-        <h2 id="personal-projects-title" className="section-title">Personal projects</h2>
+        <Title id="personal-projects-title" className="section-title">Personal projects</Title>
         <p className="section-description">Questions beyond the workplace, explored through data, research and software.</p>
       </Reveal>
       {portfolio.personalProjects.map((project) => <Reveal key={project.id} className="mt-8">

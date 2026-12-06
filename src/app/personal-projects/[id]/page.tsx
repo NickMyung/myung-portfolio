@@ -2,7 +2,7 @@ import MenuProjectPage from '@/menu/app/personal-projects/[id]/page';
 import { MenuComparison } from '@/components/MenuComparison';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Navbar } from '@/components/Navbar';
+import { RschPage } from '@/components/RschPage';
 import { ContactFooter } from '@/components/ContactFooter';
 import { PersonalProjectStudy } from '@/components/PersonalProjectStudy';
 import { portfolio } from '@/lib/portfolio';
@@ -23,9 +23,8 @@ export default function PersonalProjectPage({ params, searchParams }: { params: 
   const project = getPersonalProject(params.id);
   if (!project) notFound();
   const version = resolvePortfolioVersion(searchParams.version);
-  return <>
-    <Navbar version={version} />
-    <main id="main-content" data-portfolio-version={version} className="portfolio-case mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8"><PersonalProjectStudy project={project} version={version} /></main>
-    <ContactFooter version={version} />
-  </>;
+  const responsive = searchParams.version === undefined;
+  return <RschPage responsive={responsive} className="portfolio-case mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8" footer={<ContactFooter version={version} />}>
+    <PersonalProjectStudy project={project} version={responsive ? 'auto' : version} />
+  </RschPage>;
 }

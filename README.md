@@ -15,9 +15,9 @@ The homepage follows: **Projects → Scientific Contribution → Experience → 
 
 Las tres variantes del resumen, la versión activa y el criterio para presentar el grado de bachiller se guardan en [el archivo editorial del perfil](docs/PROFILE_SUMMARY_VARIANTS.md).
 
-### Version selector on main
+### Public layout and comparison previews
 
-`main` compares **RSCH / MENU** in one Next.js application. Use `/?version=rsch` for the complete single-page presentation (default), or `/?version=menu` for a short home and separate Work, Research, Personal, About and Contact pages. The selector preserves case links, matching sections and browser history. V3 remains a published standalone branch but is no longer an active comparison option. See [the version-selector guide](docs/PORTFOLIO_VERSION_SWITCHER.md) and [the menu structure and references](docs/MENU_INFORMATION_ARCHITECTURE.md).
+Share the public URL without `version`. The same routes show the RSCH header at 1280 CSS pixels and above, and MENU navigation below 1280 CSS pixels. Both layouts share the category content and case URLs. Use `/?version=rsch` or `/?version=menu` to force one layout for review and access the comparison selector. See [the version-selector guide](docs/PORTFOLIO_VERSION_SWITCHER.md).
 
 ### RSCH visual presentation
 

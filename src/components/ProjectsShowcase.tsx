@@ -7,9 +7,9 @@ import { ProjectCard } from '@/components/ProjectCard';
 import { Reveal } from '@/components/Reveal';
 import { AreaOverview } from '@/components/AreaOverview';
 import type { PortfolioVersion } from '@/types';
-import { DEFAULT_PORTFOLIO_VERSION, getPresentation } from '@/lib/portfolio-versions';
+import { DEFAULT_PORTFOLIO_VERSION, getPresentation, type PortfolioLinkVersion } from '@/lib/portfolio-versions';
 
-export function ProjectsShowcase({ version = DEFAULT_PORTFOLIO_VERSION }: { version?: PortfolioVersion }) {
+export function ProjectsShowcase({ version = DEFAULT_PORTFOLIO_VERSION, linkVersion = version }: { version?: PortfolioVersion; linkVersion?: PortfolioLinkVersion }) {
   const [selection, setSelection] = useState('featured');
   const pendingAreaScroll = useRef(false);
   const tabs = [{ id: 'featured', label: 'Selected work' }, ...projectCategories, { id: 'all', label: 'All projects' }];
@@ -77,7 +77,7 @@ export function ProjectsShowcase({ version = DEFAULT_PORTFOLIO_VERSION }: { vers
               </header>
               {singleArea && area.overview && <AreaOverview overview={area.overview} projects={area.available} />}
               <div className={`mt-4 grid flex-1 gap-5 ${singleArea ? 'md:grid-cols-2 xl:grid-cols-3' : ''}`}>
-                {area.visible.map((project, index) => <Reveal key={project.id} delay={index * 70} className="h-full"><ProjectCard project={project} version={version} /></Reveal>)}
+                {area.visible.map((project, index) => <Reveal key={project.id} delay={index * 70} className="h-full"><ProjectCard project={project} version={linkVersion} /></Reveal>)}
               </div>
               {selection === 'featured' && <button type="button" onClick={() => selectArea(area.id, true)} className={`mt-4 inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm hover:bg-slate-900 ${style.border} ${style.text}`}>Explore {area.label} ({area.available.length})<ArrowRight className="h-4 w-4" aria-hidden="true" /></button>}
             </section>;
