@@ -1,5 +1,8 @@
 # RSCH / MENU public comparison
 
+The `yung-portafolio-compare-layouts` branch retains the layout previews for local
+review. Its `vercel.json` disables automatic deployments for this branch.
+
 On the public routes, CSS displays the RSCH header at 768 CSS pixels and above,
 and MENU's bottom navigation and category shortcuts below 768 CSS pixels.
 Both layouts share the page content and URLs. The explicit `version` parameter
