@@ -17,7 +17,7 @@ Las tres variantes del resumen, la versión activa y el criterio para presentar 
 
 ### Public layout and comparison previews
 
-Share the public URL without `version`. The same routes show the RSCH header at 1280 CSS pixels and above, and MENU navigation below 1280 CSS pixels. Both layouts share the category content and case URLs. Use `/?version=rsch` or `/?version=menu` to force one layout for review and access the comparison selector. See [the version-selector guide](docs/PORTFOLIO_VERSION_SWITCHER.md).
+Share the public URL without `version`. The same routes show the RSCH header at 768 CSS pixels and above, and MENU navigation below 768 CSS pixels. Both layouts share the category content and case URLs. Use `/?version=rsch` or `/?version=menu` to force one layout for review and access the comparison selector. See [the version-selector guide](docs/PORTFOLIO_VERSION_SWITCHER.md).
 
 ### RSCH visual presentation
 

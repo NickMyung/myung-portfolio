@@ -207,7 +207,7 @@ export const Navbar: React.FC<{ version?: PortfolioVersion; responsive?: boolean
           </Link>
 
           {/* Desktop Nav Links */}
-          <div className="hidden xl:flex items-center space-x-1 font-mono text-xs">
+          <div className={`hidden ${responsive ? 'md:flex' : 'xl:flex'} shrink-0 items-center space-x-1 whitespace-nowrap font-mono text-xs`}>
             {navLinks.map((link) => version === 'rsch' && panels[link.name] ? (
               <button
                 key={link.name}
@@ -346,7 +346,7 @@ export const Navbar: React.FC<{ version?: PortfolioVersion; responsive?: boolean
       )}
       {!responsive && <VersionSwitcher version={version} />}
       {version === 'rsch' && (
-        <nav ref={panelRef} id="rsch-category-panel" aria-label={`${openPanel ?? 'Category'} sections`} hidden={!openPanel} className={`absolute inset-x-0 top-full max-h-[calc(100dvh-8.5rem)] overflow-y-auto border-y border-slate-700 bg-[#0b1220] shadow-xl ${responsive && openPanel ? 'hidden xl:block' : ''}`}>
+        <nav ref={panelRef} id="rsch-category-panel" aria-label={`${openPanel ?? 'Category'} sections`} hidden={!openPanel} className={`absolute inset-x-0 top-full max-h-[calc(100dvh-8.5rem)] overflow-y-auto border-y border-slate-700 bg-[#0b1220] shadow-xl ${responsive && openPanel ? 'hidden md:block' : ''}`}>
           {openPanel && openCategory && <div className="relative mx-auto max-w-5xl px-4 py-5 sm:px-8 sm:py-7">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-semibold text-white">

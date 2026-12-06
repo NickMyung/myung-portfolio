@@ -1,7 +1,7 @@
 # RSCH / MENU public comparison
 
-On the public routes, CSS displays the RSCH header at 1280 CSS pixels and above,
-and MENU's bottom navigation and category shortcuts below 1280 CSS pixels.
+On the public routes, CSS displays the RSCH header at 768 CSS pixels and above,
+and MENU's bottom navigation and category shortcuts below 768 CSS pixels.
 Both layouts share the page content and URLs. The explicit `version` parameter
 forces a layout for review and shows the comparison selector. Legacy `version=v3`
 requests on the homepage fall back to the RSCH preview.

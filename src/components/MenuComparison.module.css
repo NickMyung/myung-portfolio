@@ -133,12 +133,13 @@
   display: none;
 }
 
-@media (width >= 1280px) {
+@media (width >= 768px) {
   .layout.responsive {
     padding-inline: 0;
+    padding-bottom: 0;
   }
 
-  .responsive .desktopHidden {
+  .responsive :is(.desktopHidden, .bottomBar) {
     display: none;
   }
 
@@ -154,7 +155,9 @@
   .layout.responsive > main:has(> .categoryNav) :is(section[id], div[id='simulator'], a, button, input, select, textarea, summary, [tabindex]) {
     scroll-margin-top: 7rem;
   }
+}
 
+@media (width >= 1280px) {
   .desktopNav {
     position: absolute;
     inset: 0 auto auto 50%;

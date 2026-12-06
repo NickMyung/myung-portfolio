@@ -22,7 +22,7 @@
   }
 }
 
-@media (width >= 1280px) and (prefers-reduced-motion: no-preference) {
+@media (width >= 768px) and (prefers-reduced-motion: no-preference) {
   .responsiveView {
     animation: slide-in .32s cubic-bezier(.22, 1, .36, 1) both;
   }
