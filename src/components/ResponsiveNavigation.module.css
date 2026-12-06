@@ -108,14 +108,61 @@
   scroll-margin-top: calc(var(--category-nav-top) + var(--category-nav-padding-top) + var(--category-nav-stuck-padding-bottom) + 3.5rem);
 }
 
-.layout > main > section[id='projects'] {
-  border-top-width: 0;
+.layout > main > .categoryNav + section {
+  padding-top: 3.5rem;
 }
 
 @media (width >= 640px) {
   .layout {
     --menu-header-height: 5rem;
   }
+
+  .layout > main > .categoryNav + section {
+    padding-top: 5rem;
+  }
+}
+
+@media (width >= 1024px) {
+  .layout > main > .categoryNav + section {
+    padding-top: 7rem;
+  }
+}
+
+.panelSurface {
+  max-height: calc(100dvh - 8.5rem);
+  overflow-y: auto;
+  border-top: 1px solid #475569;
+  border-bottom: 1px solid #7a8eac;
+  background: #151e30;
+  box-shadow: 0 16px 28px #0008;
+}
+
+@media (width >= 768px) and (prefers-reduced-motion: no-preference) {
+  .categoryPanel {
+    animation: panel-open 600ms cubic-bezier(.22, 1, .36, 1) backwards;
+  }
+
+  .panelClosing {
+    animation: panel-close 300ms ease-in both;
+  }
+
+  .categoryTitle {
+    animation: title-glow 650ms ease-in-out 540ms 2;
+  }
+}
+
+@keyframes panel-open {
+  from { opacity: 0; clip-path: inset(0 0 100% 0); transform: translateY(-.625rem); }
+  to { opacity: 1; clip-path: inset(0); transform: translateY(0); }
+}
+
+@keyframes panel-close {
+  from { opacity: 1; clip-path: inset(0); transform: translateY(0); }
+  to { opacity: 0; clip-path: inset(0 0 100% 0); transform: translateY(-.625rem); }
+}
+
+@keyframes title-glow {
+  50% { color: #a5f3fc; text-shadow: 0 0 .75rem #67e8f97a; }
 }
 
 .bottomBar {
@@ -136,10 +183,6 @@
     padding-bottom: 3rem;
   }
 
-  .layout > main > section[id='projects'] {
-    border-top-width: 1px;
-  }
-
   .layout > main:has(> .categoryNav) :is(section[id], div[id='simulator'], a, button, input, select, textarea, summary, [tabindex]) {
     scroll-margin-top: 7rem;
   }
@@ -149,6 +192,18 @@
   .layout {
     --bottom-nav-height: 3.5rem;
     padding-bottom: calc(var(--bottom-nav-height) + 1px + env(safe-area-inset-bottom));
+  }
+
+  .layout > main > :is(.categoryNav + section, section[id='personal-projects']) {
+    border-top-width: 0;
+  }
+
+  .layout > main > .categoryNav + section {
+    padding-top: clamp(2.5rem, 8vw, 3.5rem);
+  }
+
+  .layout > main > section[id='personal-projects'] {
+    padding-top: calc(var(--category-nav-top) + 2.5rem);
   }
 
   .bottomBar {

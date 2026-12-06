@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useCallback, useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { ArrowRight, ChevronDown, Mail, X, Github, Linkedin } from 'lucide-react';
 import { portfolio } from '@/lib/portfolio';
 import { menuCategories, portfolioNavigation } from '@/lib/menu-categories';
 import { legacySectionDestination, sectionHref } from '@/lib/portfolio-routing';
+import styles from './ResponsiveNavigation.module.css';
 
 const rschGroups = [
   { label: 'Home', links: [{ label: 'Home', href: '#top' }] },
@@ -31,18 +32,55 @@ const panels: Record<string, { heading: string; links: readonly { label: string;
   ],
 };
 
+const panelMotion = '(min-width: 768px) and (prefers-reduced-motion: no-preference)';
+type PanelSelection = { name: string; closing?: boolean; next?: string; destination?: string };
+
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string>();
-  const [openPanel, setOpenPanel] = useState<string>();
+  const [selection, setSelection] = useState<PanelSelection>();
+  const openPanel = selection?.name;
+  const closing = Boolean(selection?.closing);
   const panelRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const panelTrigger = useRef<HTMLButtonElement | null>(null);
 
+  const navigate = useCallback((href: string) => {
+    const url = new URL(href, window.location.href);
+    if (url.pathname !== window.location.pathname) {
+      router.push(`${url.pathname}${url.search}${url.hash}`);
+      return;
+    }
+
+    const previous = window.location.href;
+    if (previous !== url.href) {
+      window.history.pushState(null, '', url.href);
+      window.dispatchEvent(new HashChangeEvent('hashchange', { oldURL: previous, newURL: url.href }));
+    }
+    const target = document.getElementById(url.hash.slice(1));
+    if (target) target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    else window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [router]);
+
+  const requestClose = useCallback((next?: string, destination?: string) => {
+    if (openPanel && window.matchMedia(panelMotion).matches) {
+      setSelection({ name: openPanel, closing: true, next, destination });
+    } else {
+      setSelection(next ? { name: next } : undefined);
+      if (destination) navigate(destination);
+    }
+  }, [navigate, openPanel]);
+
+  const finishClose = useCallback(() => {
+    if (!selection?.closing) return;
+    setSelection(selection.next ? { name: selection.next } : undefined);
+    if (selection.destination) navigate(selection.destination);
+  }, [navigate, selection]);
+
   useEffect(() => {
-    setOpenPanel(undefined);
+    setSelection(undefined);
   }, [pathname]);
 
   useEffect(() => {
@@ -59,13 +97,13 @@ export function Navbar() {
     if (!openPanel) return;
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setOpenPanel(undefined);
+        requestClose();
         panelTrigger.current?.focus();
       }
     };
     const handleOutside = (event: PointerEvent) => {
       if (event.target instanceof Node && !headerRef.current?.contains(event.target)) {
-        setOpenPanel(undefined);
+        requestClose();
       }
     };
     document.addEventListener('keydown', handleEscape);
@@ -74,11 +112,24 @@ export function Navbar() {
       document.removeEventListener('keydown', handleEscape);
       document.removeEventListener('pointerdown', handleOutside);
     };
-  }, [openPanel]);
+  }, [openPanel, requestClose]);
 
   useEffect(() => {
-    if (openPanel) panelRef.current?.querySelector('a')?.focus({ preventScroll: true });
-  }, [openPanel]);
+    if (!panelRef.current) return;
+    panelRef.current.inert = closing;
+    if (!closing && openPanel) panelRef.current.querySelector('a')?.focus({ preventScroll: true });
+  }, [closing, openPanel]);
+
+  useEffect(() => {
+    if (!closing) return;
+    const motion = window.matchMedia(panelMotion);
+    const onMotionChange = () => {
+      if (!motion.matches) finishClose();
+    };
+    onMotionChange();
+    motion.addEventListener('change', onMotionChange);
+    return () => motion.removeEventListener('change', onMotionChange);
+  }, [closing, finishClose]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -119,34 +170,53 @@ export function Navbar() {
 
   const activeGroup = rschGroups.find(({ links }) => links.some(({ href }) => href === activeSection))
     ?? portfolioNavigation.find(({ href }) => href === pathname);
-  const openCategory = portfolioNavigation.find(({ label }) => label === openPanel);
 
   const jumpToSection = (event: React.MouseEvent<HTMLAnchorElement>) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const { hash, href } = event.currentTarget;
-    setOpenPanel(undefined);
-    if (event.currentTarget.pathname !== window.location.pathname) return;
-    const target = document.getElementById(hash.slice(1));
-    if (hash && !target) return;
-
+    const { hash, href, pathname: destinationPath } = event.currentTarget;
+    if (!openPanel && (destinationPath !== pathname || (hash && !document.getElementById(hash.slice(1))))) return;
     event.preventDefault();
-    const previous = window.location.href;
-    if (previous !== href) {
-      window.history.pushState(null, '', href);
-      window.dispatchEvent(new HashChangeEvent('hashchange', { oldURL: previous, newURL: href }));
-    }
-    if (target) target.scrollIntoView({ block: 'start', behavior: 'instant' });
-    else window.scrollTo({ top: 0, behavior: 'instant' });
+    requestClose(undefined, href);
   };
 
   function closePanel() {
-    setOpenPanel(undefined);
+    requestClose();
     panelTrigger.current?.focus();
   }
 
   function togglePanel(name: string, trigger: HTMLButtonElement) {
     panelTrigger.current = trigger;
-    setOpenPanel(openPanel === name ? undefined : name);
+    requestClose(openPanel === name ? undefined : name);
+  }
+
+  function renderPanel(name: string) {
+    const category = portfolioNavigation.find(({ label }) => label === name);
+    if (!category) return null;
+
+    return <div className="relative mx-auto max-w-5xl px-4 py-5 sm:px-8 sm:py-7">
+      <div className="mb-4 flex items-center justify-between">
+        <h2 className="text-lg font-semibold text-white">
+          <Link href={category.href} onClick={jumpToSection} className={`${styles.categoryTitle} inline-flex min-h-11 items-center gap-2 rounded-md hover:text-cyan-300`}>
+            {category.label}<ArrowRight className="h-4 w-4 text-cyan-300" aria-hidden="true" />
+          </Link>
+        </h2>
+        <button type="button" aria-label={`Close ${name} sections`} onClick={closePanel} className="grid h-11 w-11 place-items-center rounded-lg text-slate-300 hover:bg-[#2c4059] hover:text-white">
+          <X size={18} aria-hidden="true" />
+        </button>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 sm:gap-6 sm:divide-x sm:divide-slate-700">
+        {panels[name].map(({ heading, links }) => <div key={heading} className="border-t border-slate-800 pt-3 sm:border-t-0 sm:pt-0 sm:[&:not(:first-child)]:pl-6">
+          <h3 className="mb-1 px-2 text-xs font-medium uppercase tracking-wider text-slate-400">{heading}</h3>
+          {links.map(({ label, href }) => <Link
+            key={href}
+            href={sectionHref(href)}
+            onClick={jumpToSection}
+            aria-current={href === activeSection ? 'location' : undefined}
+            className="flex min-h-11 items-center rounded-lg px-2 py-1.5 text-sm text-slate-200 hover:bg-[#2c4059] hover:text-white aria-[current=location]:bg-[#24334b] aria-[current=location]:text-cyan-200"
+          >{label}</Link>)}
+        </div>)}
+      </div>
+    </div>;
   }
 
   return (
@@ -186,7 +256,7 @@ export function Navbar() {
               <button
                 key={label}
                 type="button"
-                aria-expanded={openPanel === label}
+                aria-expanded={openPanel === label && !closing}
                 aria-controls="rsch-category-panel"
                 onClick={(event) => togglePanel(label, event.currentTarget)}
                 className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 hover:bg-slate-900/60 hover:text-cyan-300 ${openPanel === label || activeGroup?.label === label ? 'text-cyan-200' : 'text-slate-300'}`}
@@ -239,32 +309,22 @@ export function Navbar() {
 
         </div>
       </div>
-        <nav ref={panelRef} id="rsch-category-panel" aria-label={`${openPanel ?? 'Category'} sections`} hidden={!openPanel} className={`absolute inset-x-0 top-full max-h-[calc(100dvh-8.5rem)] overflow-y-auto border-y border-slate-700 bg-[#0b1220] shadow-xl ${openPanel ? 'hidden md:block' : ''}`}>
-          {openPanel && openCategory && <div className="relative mx-auto max-w-5xl px-4 py-5 sm:px-8 sm:py-7">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-white">
-                <Link href={openCategory.href} onClick={jumpToSection} className="inline-flex min-h-11 items-center gap-2 rounded-md hover:text-cyan-300">
-                  {openCategory.label}<ArrowRight className="h-4 w-4 text-cyan-300" aria-hidden="true" />
-                </Link>
-              </h2>
-              <button type="button" aria-label={`Close ${openPanel} sections`} onClick={closePanel} className="grid h-11 w-11 place-items-center rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white">
-                <X size={18} aria-hidden="true" />
-              </button>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2 sm:gap-6 sm:divide-x sm:divide-slate-700">
-              {panels[openPanel].map(({ heading, links }) => <div key={heading} className="border-t border-slate-800 pt-3 sm:border-t-0 sm:pt-0 sm:[&:not(:first-child)]:pl-6">
-                <h3 className="mb-1 px-2 text-xs font-medium uppercase tracking-wider text-slate-400">{heading}</h3>
-                {links.map(({ label, href }) => <Link
-                  key={href}
-                  href={sectionHref(href)}
-                  onClick={jumpToSection}
-                  aria-current={href === activeSection ? 'location' : undefined}
-                  className="flex min-h-11 items-center rounded-lg px-2 py-1.5 text-sm text-slate-200 hover:bg-slate-800 hover:text-white aria-[current=location]:bg-cyan-950/60 aria-[current=location]:text-cyan-200"
-                >{label}</Link>)}
-              </div>)}
-            </div>
-          </div>}
+      <div className="absolute inset-x-0 top-full hidden md:block">
+        <nav
+          key={openPanel ?? 'closed'}
+          ref={panelRef}
+          id="rsch-category-panel"
+          aria-label={`${openPanel ?? 'Category'} sections`}
+          hidden={!openPanel}
+          aria-hidden={closing || undefined}
+          className={`${styles.panelSurface} relative z-10 ${openPanel ? styles.categoryPanel : ''} ${closing ? styles.panelClosing : ''}`}
+          onAnimationEnd={(event) => {
+            if (closing && event.target === event.currentTarget) finishClose();
+          }}
+        >
+          {openPanel && renderPanel(openPanel)}
         </nav>
+      </div>
     </nav>
   );
 }
