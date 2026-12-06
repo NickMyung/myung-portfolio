@@ -1,15 +1,12 @@
-import { PortfolioCategoryPage } from '@/components/PortfolioCategoryPage';
+import { PortfolioPage } from '@/components/PortfolioPage';
 import { AcademicService } from '@/components/AcademicService';
 import { ResearchSection } from '@/components/ResearchSection';
-import { withPortfolioVersion, type VersionSearchParams } from '@/lib/portfolio-versions';
-import { resolveCategoryVersion } from '@/lib/comparison-routing';
 
-export { metadata } from '@/menu/app/research/page';
+export const metadata = { title: 'Research | Nick Soto Conde', description: 'Scientific contribution, publications and robotics research.' };
 
-export default function Page({ searchParams }: { searchParams: VersionSearchParams }) {
-  const version = resolveCategoryVersion(searchParams.version);
-  return <PortfolioCategoryPage category="research" version={version}>
-    <AcademicService expertiseHref={withPortfolioVersion('/work#expertise', version)} />
-    <ResearchSection linkVersion={version} />
-  </PortfolioCategoryPage>;
+export default function Page() {
+  return <PortfolioPage category="research">
+    <AcademicService />
+    <ResearchSection />
+  </PortfolioPage>;
 }

@@ -1,16 +1,13 @@
-import MenuProjectPage from '@/menu/app/projects/[id]/page';
-import { MenuComparison } from '@/components/MenuComparison';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
-import { RschPage } from '@/components/RschPage';
+import { PortfolioPage } from '@/components/PortfolioPage';
 import { ContactFooter } from '@/components/ContactFooter';
 import { ProjectFlow } from '@/components/ProjectFlow';
 import { ProjectLinks } from '@/components/ProjectLinks';
 import { Reveal } from '@/components/Reveal';
 import { BusinessContext } from '@/components/BusinessContext';
 import { getProject, getCategoryLabel, portfolio } from '@/lib/portfolio';
-import { resolvePortfolioVersion, withPortfolioVersion, type VersionSearchParams } from '@/lib/portfolio-versions';
 import Link from 'next/link';
 
 export function generateStaticParams() {
@@ -23,11 +20,7 @@ export function generateMetadata({ params }: { params: { id: string } }): Metada
   return { title: `${project.title} | ${portfolio.profile.name}`, description: project.summary, openGraph: { title: project.title, description: project.summary, type: 'article', url: `/projects/${project.id}` } };
 }
 
-export default function ProjectPage({ params, searchParams }: { params: { id: string }; searchParams: VersionSearchParams }) {
-  if (searchParams.version === 'menu') return <MenuComparison><MenuProjectPage params={params} /></MenuComparison>;
-  const version = resolvePortfolioVersion(searchParams.version);
-  const responsive = searchParams.version === undefined;
-  const linkVersion = responsive ? 'auto' : version;
+export default function ProjectPage({ params }: { params: { id: string } }) {
   const project = getProject(params.id);
   if (!project) notFound();
   const experience = portfolio.experience.filter((item) => project.experienceIds.includes(item.id));
@@ -40,8 +33,8 @@ export default function ProjectPage({ params, searchParams }: { params: { id: st
     { title: 'Technical challenges', text: project.challenges },
     { title: 'Outcome', text: project.results },
   ];
-  return <RschPage responsive={responsive} className="portfolio-case mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8" footer={<ContactFooter version={version} />}>
-      <Link href={withPortfolioVersion(project.business ? `/work#projects-${project.category}` : '/work#projects', linkVersion)} className="inline-flex items-center gap-2 rounded text-sm text-slate-400 hover:text-cyan-200"><ArrowLeft className="h-4 w-4" aria-hidden="true" />{project.business ? `${getCategoryLabel(project.category)} cases` : 'All projects'}</Link>
+  return <PortfolioPage className="portfolio-case mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8" footer={<ContactFooter />}>
+      <Link href={project.business ? `/work#projects-${project.category}` : '/work#projects'} className="inline-flex items-center gap-2 rounded text-sm text-slate-400 hover:text-cyan-200"><ArrowLeft className="h-4 w-4" aria-hidden="true" />{project.business ? `${getCategoryLabel(project.category)} cases` : 'All projects'}</Link>
       <Reveal className="mb-10 mt-9 max-w-4xl"><header>
         <p className="section-eyebrow">{getCategoryLabel(project.category)} / {project.period}</p>
         <h1 className="mt-4 text-3xl font-semibold leading-tight tracking-tight text-white sm:text-5xl">{project.title}</h1>
@@ -53,7 +46,7 @@ export default function ProjectPage({ params, searchParams }: { params: { id: st
       <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_300px]">
         <article className="space-y-9">
           {sections.map((section, index) => <section key={section.title} aria-labelledby={`case-section-${index}`}><h2 id={`case-section-${index}`} className="mb-3 text-xl font-semibold text-white">{section.title}</h2><p className="text-base leading-relaxed text-slate-400">{section.text}</p></section>)}
-          <section className="rounded-2xl border border-cyan-900/50 bg-cyan-950/10 p-6" aria-labelledby="case-material"><p className="mb-2 font-mono text-xs text-cyan-300">{project.evidenceLabel}</p><h2 id="case-material" className="text-xl font-semibold text-white">Available material & scope</h2><p className="mb-5 mt-3 text-sm leading-relaxed text-slate-400">{project.evidence}</p><ProjectLinks project={project} responsive={responsive} /></section>
+          <section className="rounded-2xl border border-cyan-900/50 bg-cyan-950/10 p-6" aria-labelledby="case-material"><p className="mb-2 font-mono text-xs text-cyan-300">{project.evidenceLabel}</p><h2 id="case-material" className="text-xl font-semibold text-white">Available material & scope</h2><p className="mb-5 mt-3 text-sm leading-relaxed text-slate-400">{project.evidence}</p><ProjectLinks project={project} /></section>
         </article>
         <aside className="space-y-7 self-start rounded-2xl border border-slate-800 bg-[#0b1021] p-6">
           <div><h2 className="text-sm font-semibold text-white">Technologies used</h2><ul className="mt-4 flex flex-wrap gap-2">{project.technologies.map((technology) => <li key={technology} className="rounded-md border border-slate-800 px-2.5 py-1 text-xs text-slate-400">{technology}</li>)}</ul></div>
@@ -61,10 +54,10 @@ export default function ProjectPage({ params, searchParams }: { params: { id: st
           {experience.length > 0 && <div>
             <h2 className="text-sm font-semibold text-white">Related experience</h2>
             {!project.business && <ul className="mt-3 space-y-4">{experience.map((item) => <li key={item.id} className="text-xs"><p className="text-slate-200">{item.organization}{item.client ? ` · Client: ${item.client}` : ''}</p><p className="mt-1 text-slate-500">{item.period}</p></li>)}</ul>}
-            <Link href={withPortfolioVersion('/work#experience', linkVersion)} className="mt-4 inline-flex items-center gap-2 text-xs text-cyan-300">Career timeline<ArrowUpRight className="h-3 w-3" aria-hidden="true" /></Link>
+            <Link href="/work#experience" className="mt-4 inline-flex items-center gap-2 text-xs text-cyan-300">Career timeline<ArrowUpRight className="h-3 w-3" aria-hidden="true" /></Link>
           </div>}
           {publications.length > 0 && <div><h2 className="text-sm font-semibold text-white">Related publications</h2>{publications.map((publication) => <a key={publication.id} href={publication.url} target="_blank" rel="noreferrer" className="mt-3 block text-xs leading-relaxed text-cyan-300 hover:text-cyan-100">{publication.title} ({publication.year})<span className="sr-only"> (opens in a new tab)</span></a>)}</div>}
         </aside>
       </div>
-  </RschPage>;
+  </PortfolioPage>;
 }

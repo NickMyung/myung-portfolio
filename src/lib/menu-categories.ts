@@ -32,7 +32,7 @@ export const menuCategories = {
       { label: 'Contact', href: '#contact' },
     ],
   },
-};
+} as const;
 
 const { work, personal, research, profile } = menuCategories;
 
@@ -42,4 +42,4 @@ export const portfolioNavigation = [
   { href: personal.href, label: personal.label, mobileLabel: 'Personal', anchor: '#personal-projects' },
   { href: research.href, label: research.label, mobileLabel: research.label, anchor: '#academic-service' },
   { href: profile.href, label: profile.label, mobileLabel: profile.label, anchor: '#about' },
-];
+] as const;

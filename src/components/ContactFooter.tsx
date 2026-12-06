@@ -3,14 +3,11 @@
 import React, { useState } from 'react';
 import { Mail, Phone, MapPin, Globe, Copy, Check, ExternalLink, Linkedin, Github, Send } from 'lucide-react';
 import portfolioData from '../../portfolio_data.json';
-import type { PortfolioVersion } from '@/types';
-import { DEFAULT_PORTFOLIO_VERSION } from '@/lib/portfolio-versions';
 
-export const ContactFooter: React.FC<{ version?: PortfolioVersion; asPage?: boolean; embedded?: boolean }> = ({ version = DEFAULT_PORTFOLIO_VERSION, asPage = false, embedded = false }) => {
+export const ContactFooter: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
   const [copied, setCopied] = useState(false);
   const { profile } = portfolioData;
-  const Container = asPage || embedded ? 'section' : 'footer';
-  const Title = asPage ? 'h1' : 'h2';
+  const Container = embedded ? 'section' : 'footer';
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText(profile.email);
@@ -19,7 +16,7 @@ export const ContactFooter: React.FC<{ version?: PortfolioVersion; asPage?: bool
   };
 
   return (
-    <Container id="contact" className={`bg-[#050810] border-t border-slate-800 pb-12 ${asPage ? 'menu-page-top' : 'pt-20'}`}>
+    <Container id="contact" className="bg-[#050810] border-t border-slate-800 pt-20 pb-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 pb-16 border-b border-slate-800/80">
           {/* Left Column: Intro & Headline */}
@@ -27,14 +24,14 @@ export const ContactFooter: React.FC<{ version?: PortfolioVersion; asPage?: bool
             <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-cyan-950 text-cyan-400 border border-cyan-800 text-xs font-mono mb-4">
               <span>Contact &amp; Collaboration</span>
             </div>
-            <Title className="text-3xl sm:text-4xl font-extrabold text-white mb-4">
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white mb-4">
               Get in Touch
-            </Title>
+            </h2>
             <p className="text-slate-300 text-sm sm:text-base leading-relaxed mb-8 max-w-xl font-light">
               Let’s build across <strong>data engineering and business automation</strong>, <strong>full-stack development</strong>, and <strong>robotics research</strong>. I welcome projects in each area and collaborations connecting business processes, data, software, and physical systems.
             </p>
 
-            {version === 'rsch' && <p className="mb-6 max-w-xl text-sm leading-relaxed text-slate-400">My research background also connects this practice with scientific review, research leadership, and academic collaboration.</p>}
+            <p className="mb-6 max-w-xl text-sm leading-relaxed text-slate-400">My research background also connects this practice with scientific review, research leadership, and academic collaboration.</p>
 
             <div className="flex flex-wrap gap-4 font-mono text-xs sm:text-sm">
               <a

@@ -1,17 +1,14 @@
-import { PortfolioCategoryPage } from '@/components/PortfolioCategoryPage';
+import { PortfolioPage } from '@/components/PortfolioPage';
 import { Expertise } from '@/components/Expertise';
 import { ExperienceTimeline } from '@/components/ExperienceTimeline';
 import { ProjectsShowcase } from '@/components/ProjectsShowcase';
-import type { VersionSearchParams } from '@/lib/portfolio-versions';
-import { resolveCategoryVersion } from '@/lib/comparison-routing';
 
-export { metadata } from '@/menu/app/work/page';
+export const metadata = { title: 'Work | Nick Soto Conde', description: 'Professional projects, career experience and technical capabilities.' };
 
-export default function Page({ searchParams }: { searchParams: VersionSearchParams }) {
-  const version = resolveCategoryVersion(searchParams.version);
-  return <PortfolioCategoryPage category="work" version={version}>
-    <ProjectsShowcase linkVersion={version} />
-    <ExperienceTimeline linkVersion={version} />
-    <Expertise linkVersion={version} />
-  </PortfolioCategoryPage>;
+export default function Page() {
+  return <PortfolioPage category="work">
+    <ProjectsShowcase />
+    <ExperienceTimeline />
+    <Expertise />
+  </PortfolioPage>;
 }

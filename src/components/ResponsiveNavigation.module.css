@@ -1,16 +1,11 @@
 .layout {
   padding-inline: 1rem;
-  --menu-nav-offset: 3.5rem;
   --menu-header-height: 4rem;
   --category-nav-padding-top: 1.5rem;
   --category-nav-padding-bottom: 3rem;
   --category-nav-padding-inline: clamp(1.375rem, calc(3vw + .375rem), 2.375rem);
   --category-nav-stuck-padding-bottom: var(--category-nav-padding-top);
-  --category-nav-top: calc(var(--menu-header-height) + var(--menu-nav-offset) + 1px);
-}
-
-.layout.responsive {
-  --menu-nav-offset: 0rem;
+  --category-nav-top: calc(var(--menu-header-height) + 1px);
 }
 
 .categoryIntro {
@@ -123,64 +118,34 @@
   }
 }
 
-.layout > header > nav div:has(> a[href='/work?version=menu']),
-.layout > header > nav a[href='/contact?version=menu'],
-.layout > footer nav[aria-label='Footer navigation'],
-.layout:has(> main > #contact) > footer,
-.layout :is(:global(#navigation-toggle), :global(#mobile-navigation)),
-.bottomBar,
-.desktopNav {
+.bottomBar {
   display: none;
 }
 
 @media (width >= 768px) {
-  .layout.responsive {
+  .layout {
     padding-inline: 0;
-    padding-bottom: 0;
   }
 
-  .responsive :is(.desktopHidden, .bottomBar) {
+  .categoryMarker, .categoryNav {
     display: none;
   }
 
-  .responsive .categoryIntro {
+  .categoryIntro {
     padding-top: 9rem;
     padding-bottom: 3rem;
   }
 
-  .layout.responsive > main > section[id='projects'] {
+  .layout > main > section[id='projects'] {
     border-top-width: 1px;
   }
 
-  .layout.responsive > main:has(> .categoryNav) :is(section[id], div[id='simulator'], a, button, input, select, textarea, summary, [tabindex]) {
+  .layout > main:has(> .categoryNav) :is(section[id], div[id='simulator'], a, button, input, select, textarea, summary, [tabindex]) {
     scroll-margin-top: 7rem;
   }
 }
 
-@media (width >= 1280px) {
-  .desktopNav {
-    position: absolute;
-    inset: 0 auto auto 50%;
-    display: flex;
-    align-items: center;
-    height: 5rem;
-    transform: translateX(-50%);
-  }
-
-  .desktopNav a {
-    padding: .5rem .65rem;
-    border-radius: .5rem;
-    color: #cbd5e1;
-    font: .75rem ui-monospace, monospace;
-  }
-
-  .desktopNav a:is(:hover, [aria-current]) {
-    background: #0d2533;
-    color: #a5f3fc;
-  }
-}
-
-@media (width < 1280px) {
+@media (width < 768px) {
   .layout {
     --bottom-nav-height: 3.5rem;
     padding-bottom: calc(var(--bottom-nav-height) + 1px + env(safe-area-inset-bottom));

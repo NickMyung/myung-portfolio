@@ -1,11 +1,8 @@
-import { PortfolioCategoryPage } from '@/components/PortfolioCategoryPage';
+import { PortfolioPage } from '@/components/PortfolioPage';
 import { PersonalProjects } from '@/components/PersonalProjects';
-import type { VersionSearchParams } from '@/lib/portfolio-versions';
-import { resolveCategoryVersion } from '@/lib/comparison-routing';
 
-export { metadata } from '@/menu/app/personal/page';
+export const metadata = { title: 'Personal projects | Nick Soto Conde', description: 'Independent explorations through data, research and software.' };
 
-export default function Page({ searchParams }: { searchParams: VersionSearchParams }) {
-  const version = resolveCategoryVersion(searchParams.version);
-  return <PortfolioCategoryPage version={version}><PersonalProjects version={version} asPage /></PortfolioCategoryPage>;
+export default function Page() {
+  return <PortfolioPage><PersonalProjects /></PortfolioPage>;
 }

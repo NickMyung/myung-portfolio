@@ -3,13 +3,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ArrowRight, ChevronDown, Mail, Menu, X, Github, Linkedin } from 'lucide-react';
+import { ArrowRight, ChevronDown, Mail, X, Github, Linkedin } from 'lucide-react';
 import { portfolio } from '@/lib/portfolio';
-import type { PortfolioVersion } from '@/types';
-import { DEFAULT_PORTFOLIO_VERSION, withPortfolioVersion } from '@/lib/portfolio-versions';
-import { VersionSwitcher } from '@/components/VersionSwitcher';
 import { menuCategories, portfolioNavigation } from '@/lib/menu-categories';
-import { comparisonHref, rschSectionHref } from '@/lib/comparison-routing';
+import { legacySectionDestination, sectionHref } from '@/lib/portfolio-routing';
 
 const rschGroups = [
   { label: 'Home', links: [{ label: 'Home', href: '#top' }] },
@@ -19,7 +16,7 @@ const rschGroups = [
   menuCategories.profile,
 ];
 
-const panels: Record<string, { heading: string; links: { label: string; href: string }[] }[]> = {
+const panels: Record<string, { heading: string; links: readonly { label: string; href: string }[] }[]> = {
   Work: [
     { heading: 'Projects', links: [menuCategories.work.links[0], { label: 'Data & Automation', href: '#projects-data' }, { label: 'Full-Stack', href: '#projects-software' }, { label: 'Robotics R&D', href: '#projects-robotics' }] },
     { heading: 'Career', links: menuCategories.work.links.slice(1) },
@@ -34,13 +31,10 @@ const panels: Record<string, { heading: string; links: { label: string; href: st
   ],
 };
 
-const rschViewSelector = 'main[data-rsch-view]';
-
-export const Navbar: React.FC<{ version?: PortfolioVersion; responsive?: boolean }> = ({ version = DEFAULT_PORTFOLIO_VERSION, responsive = false }) => {
+export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>();
   const [openPanel, setOpenPanel] = useState<string>();
   const panelRef = useRef<HTMLElement>(null);
@@ -48,35 +42,29 @@ export const Navbar: React.FC<{ version?: PortfolioVersion; responsive?: boolean
   const panelTrigger = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
-    setMobileMenuOpen(false);
     setOpenPanel(undefined);
-  }, [version, pathname]);
+  }, [pathname]);
 
   useEffect(() => {
-    if (version !== 'rsch' || (pathname !== '/' && pathname !== '/about')) return;
     const redirectLegacySection = () => {
-      const current = new URL(window.location.href);
-      const destination = comparisonHref(current, responsive ? 'auto' : 'rsch');
-      if (new URL(destination, current).pathname !== current.pathname) router.replace(destination);
+      const destination = legacySectionDestination(new URL(window.location.href));
+      if (destination) router.replace(destination);
     };
     redirectLegacySection();
     window.addEventListener('hashchange', redirectLegacySection);
     return () => window.removeEventListener('hashchange', redirectLegacySection);
-  }, [pathname, responsive, router, version]);
+  }, [pathname, router]);
 
   useEffect(() => {
-    if (!mobileMenuOpen && !openPanel) return;
+    if (!openPanel) return;
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setMobileMenuOpen(false);
         setOpenPanel(undefined);
-        const trigger = openPanel ? panelTrigger.current : null;
-        (trigger?.isConnected ? trigger : document.getElementById('navigation-toggle'))?.focus();
+        panelTrigger.current?.focus();
       }
     };
     const handleOutside = (event: PointerEvent) => {
       if (event.target instanceof Node && !headerRef.current?.contains(event.target)) {
-        setMobileMenuOpen(false);
         setOpenPanel(undefined);
       }
     };
@@ -86,7 +74,7 @@ export const Navbar: React.FC<{ version?: PortfolioVersion; responsive?: boolean
       document.removeEventListener('keydown', handleEscape);
       document.removeEventListener('pointerdown', handleOutside);
     };
-  }, [mobileMenuOpen, openPanel]);
+  }, [openPanel]);
 
   useEffect(() => {
     if (openPanel) panelRef.current?.querySelector('a')?.focus({ preventScroll: true });
@@ -102,8 +90,6 @@ export const Navbar: React.FC<{ version?: PortfolioVersion; responsive?: boolean
   }, []);
 
   useEffect(() => {
-    if (version !== 'rsch' || !document.querySelector(rschViewSelector)) return;
-
     const sections = rschGroups.flatMap(({ links }) => links.map(({ href }) => ({
       href,
       target: document.getElementById(href.slice(1)),
@@ -129,19 +115,17 @@ export const Navbar: React.FC<{ version?: PortfolioVersion; responsive?: boolean
       window.removeEventListener('resize', schedule);
       window.removeEventListener('hashchange', schedule);
     };
-  }, [version, pathname]);
+  }, [pathname]);
 
   const activeGroup = rschGroups.find(({ links }) => links.some(({ href }) => href === activeSection))
     ?? portfolioNavigation.find(({ href }) => href === pathname);
   const openCategory = portfolioNavigation.find(({ label }) => label === openPanel);
-  const linkVersion = responsive ? 'auto' : version;
-  const sectionHref = (hash: string) => version === 'rsch' ? rschSectionHref(hash, responsive ? 'auto' : 'rsch') : withPortfolioVersion(`/${hash}`, version);
 
   const jumpToSection = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    if (version !== 'rsch' || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const { hash, href } = event.currentTarget;
     setOpenPanel(undefined);
-    if (event.currentTarget.pathname !== window.location.pathname || !document.querySelector(rschViewSelector)) return;
+    if (event.currentTarget.pathname !== window.location.pathname) return;
     const target = document.getElementById(hash.slice(1));
     if (hash && !target) return;
 
@@ -157,23 +141,13 @@ export const Navbar: React.FC<{ version?: PortfolioVersion; responsive?: boolean
 
   function closePanel() {
     setOpenPanel(undefined);
-    const trigger = panelTrigger.current;
-    (trigger?.isConnected ? trigger : document.getElementById('navigation-toggle'))?.focus();
+    panelTrigger.current?.focus();
   }
 
   function togglePanel(name: string, trigger: HTMLButtonElement) {
     panelTrigger.current = trigger;
-    setMobileMenuOpen(false);
     setOpenPanel(openPanel === name ? undefined : name);
   }
-
-  const navLinks = version === 'rsch' ? portfolioNavigation.map(({ label, mobileLabel, anchor }) => ({ name: label, mobileName: mobileLabel, href: sectionHref(anchor) })) : [
-    { name: 'Projects', href: '/#projects' },
-    { name: 'Personal', href: '/#personal-projects' },
-    { name: 'Experience', href: '/#experience' },
-    { name: 'Research', href: '/#research' },
-    { name: 'Profile', href: '/#about' },
-  ].map((link) => ({ ...link, mobileName: link.name, href: withPortfolioVersion(link.href, version) }));
 
   return (
     <nav
@@ -207,32 +181,32 @@ export const Navbar: React.FC<{ version?: PortfolioVersion; responsive?: boolean
           </Link>
 
           {/* Desktop Nav Links */}
-          <div className={`hidden ${responsive ? 'md:flex' : 'xl:flex'} shrink-0 items-center space-x-1 whitespace-nowrap font-mono text-xs`}>
-            {navLinks.map((link) => version === 'rsch' && panels[link.name] ? (
+          <div className="hidden md:flex shrink-0 items-center space-x-1 whitespace-nowrap font-mono text-xs">
+            {portfolioNavigation.map(({ label, anchor }) => panels[label] ? (
               <button
-                key={link.name}
+                key={label}
                 type="button"
-                aria-expanded={openPanel === link.name}
+                aria-expanded={openPanel === label}
                 aria-controls="rsch-category-panel"
-                onClick={(event) => togglePanel(link.name, event.currentTarget)}
-                className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 hover:bg-slate-900/60 hover:text-cyan-300 ${openPanel === link.name || activeGroup?.label === link.name ? 'text-cyan-200' : 'text-slate-300'}`}
+                onClick={(event) => togglePanel(label, event.currentTarget)}
+                className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 hover:bg-slate-900/60 hover:text-cyan-300 ${openPanel === label || activeGroup?.label === label ? 'text-cyan-200' : 'text-slate-300'}`}
               >
-                {link.name}<ChevronDown className="h-3 w-3" aria-hidden="true" />
+                {label}<ChevronDown className="h-3 w-3" aria-hidden="true" />
               </button>
             ) : (
               <Link
-                key={link.name}
-                href={link.href}
+                key={label}
+                href={sectionHref(anchor)}
                 onClick={jumpToSection}
                 className="px-3 py-1.5 rounded-lg text-slate-300 hover:text-cyan-400 hover:bg-slate-900/60 transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-400"
               >
-                {link.name}
+                {label}
               </Link>
             ))}
           </div>
 
           {/* Right Action: Social Icons & Contact */}
-          <div className={`hidden ${responsive ? 'xl:flex' : 'sm:flex'} items-center space-x-3 font-mono text-xs`}>
+          <div className="hidden xl:flex items-center space-x-3 font-mono text-xs">
             <a
               href="https://github.com/NickMyung"
               target="_blank"
@@ -263,94 +237,13 @@ export const Navbar: React.FC<{ version?: PortfolioVersion; responsive?: boolean
             </Link>
           </div>
 
-          {/* Mobile Menu Button */}
-          {!responsive && <div className="xl:hidden flex items-center">
-            <button
-              id="navigation-toggle"
-              type="button"
-              onClick={() => {
-                if (openPanel) setOpenPanel(undefined);
-                setMobileMenuOpen(!mobileMenuOpen);
-              }}
-              aria-label={mobileMenuOpen ? 'Close navigation' : 'Open navigation'}
-              aria-expanded={mobileMenuOpen}
-              aria-controls="mobile-navigation"
-              className="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:text-white focus:outline-none focus:ring-2 focus:ring-cyan-400"
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-          </div>}
         </div>
       </div>
-
-      {/* Mobile Menu Dropdown */}
-      {mobileMenuOpen && (
-        <div id="mobile-navigation" className="xl:hidden px-4 pt-2 pb-6 bg-[#0b1021] border-b border-slate-800 space-y-1 font-mono text-xs">
-          {navLinks.map((link) => version === 'rsch' && panels[link.name] ? (
-            <button
-              key={link.name}
-              type="button"
-              aria-expanded={false}
-              aria-controls="rsch-category-panel"
-              onClick={(event) => togglePanel(link.name, event.currentTarget)}
-              className="flex min-h-11 w-full items-center justify-between rounded-lg px-3 text-left text-slate-200 hover:bg-slate-900 hover:text-cyan-400"
-            >
-              {link.mobileName}<ChevronDown className="h-4 w-4" aria-hidden="true" />
-            </button>
-          ) : (
-            <Link
-              key={link.name}
-              href={link.href}
-              onClick={(event) => {
-                setMobileMenuOpen(false);
-                jumpToSection(event);
-              }}
-              className="block px-3 py-2.5 rounded-lg text-slate-200 hover:bg-slate-900 hover:text-cyan-400"
-            >
-              {link.mobileName}
-            </Link>
-          ))}
-          <div className="pt-3 border-t border-slate-800 flex items-center justify-between">
-            <div className="flex space-x-2">
-              <a
-                href="https://github.com/NickMyung"
-                target="_blank"
-                rel="noreferrer"
-                className="p-2 rounded-lg bg-slate-900 text-slate-300"
-                aria-label="GitHub"
-              >
-                <Github className="w-4 h-4" />
-              </a>
-              <a
-                href="https://www.linkedin.com/in/nick-soto-conde/"
-                target="_blank"
-                rel="noreferrer"
-                className="p-2 rounded-lg bg-slate-900 text-slate-300"
-                aria-label="LinkedIn"
-              >
-                <Linkedin className="w-4 h-4" />
-              </a>
-            </div>
-            <Link
-              href={sectionHref('#contact')}
-              onClick={(event) => {
-                setMobileMenuOpen(false);
-                jumpToSection(event);
-              }}
-              className="px-4 py-2 rounded-xl font-bold bg-cyan-500 text-black text-xs"
-            >
-              Contact Me
-            </Link>
-          </div>
-        </div>
-      )}
-      {!responsive && <VersionSwitcher version={version} />}
-      {version === 'rsch' && (
-        <nav ref={panelRef} id="rsch-category-panel" aria-label={`${openPanel ?? 'Category'} sections`} hidden={!openPanel} className={`absolute inset-x-0 top-full max-h-[calc(100dvh-8.5rem)] overflow-y-auto border-y border-slate-700 bg-[#0b1220] shadow-xl ${responsive && openPanel ? 'hidden md:block' : ''}`}>
+        <nav ref={panelRef} id="rsch-category-panel" aria-label={`${openPanel ?? 'Category'} sections`} hidden={!openPanel} className={`absolute inset-x-0 top-full max-h-[calc(100dvh-8.5rem)] overflow-y-auto border-y border-slate-700 bg-[#0b1220] shadow-xl ${openPanel ? 'hidden md:block' : ''}`}>
           {openPanel && openCategory && <div className="relative mx-auto max-w-5xl px-4 py-5 sm:px-8 sm:py-7">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-semibold text-white">
-                <Link href={withPortfolioVersion(openCategory.href, linkVersion)} onClick={jumpToSection} className="inline-flex min-h-11 items-center gap-2 rounded-md hover:text-cyan-300">
+                <Link href={openCategory.href} onClick={jumpToSection} className="inline-flex min-h-11 items-center gap-2 rounded-md hover:text-cyan-300">
                   {openCategory.label}<ArrowRight className="h-4 w-4 text-cyan-300" aria-hidden="true" />
                 </Link>
               </h2>
@@ -372,7 +265,6 @@ export const Navbar: React.FC<{ version?: PortfolioVersion; responsive?: boolean
             </div>
           </div>}
         </nav>
-      )}
     </nav>
   );
-};
+}

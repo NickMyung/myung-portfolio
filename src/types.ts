@@ -1,5 +1,3 @@
-export type PortfolioVersion = 'v3' | 'rsch';
-
 export interface PortfolioPresentation {
   projectsDescription: string;
   capabilitiesTitle: string;
@@ -7,7 +5,6 @@ export interface PortfolioPresentation {
   careerDescription: string;
   researchDescription: string;
   aboutPractice: string;
-  about?: Profile['about'];
 }
 
 export interface Profile {
@@ -181,7 +178,7 @@ export interface TechnicalSkills {
 
 export interface PortfolioData {
   personalProjects: PersonalProject[];
-  presentations: Record<PortfolioVersion, PortfolioPresentation>;
+  presentation: PortfolioPresentation;
   profile: Profile;
   expertise: ExpertiseItem[];
   projects: ProjectItem[];

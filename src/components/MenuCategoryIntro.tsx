@@ -1,11 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { MenuLink } from '@/menu/components/MenuEnvironment';
 import { menuCategories } from '@/lib/menu-categories';
-import styles from './MenuComparison.module.css';
+import styles from './ResponsiveNavigation.module.css';
 
-export function MenuCategoryIntro({ category, responsive = false }: { category: Exclude<keyof typeof menuCategories, 'personal'>; responsive?: boolean }) {
+export function MenuCategoryIntro({ category }: { category: Exclude<keyof typeof menuCategories, 'personal'> }) {
   const { label, summary, links } = menuCategories[category];
   const markerRef = useRef<HTMLSpanElement>(null);
   const navRef = useRef<HTMLElement>(null);
@@ -69,14 +68,10 @@ export function MenuCategoryIntro({ category, responsive = false }: { category: 
           <p className="section-description">{summary}</p>
         </div>
       </section>
-      <span ref={markerRef} className={`${styles.categoryMarker}${responsive ? ` ${styles.desktopHidden}` : ''}`} aria-hidden="true" />
-      <nav ref={navRef} aria-label={`${label} links`} className={`${styles.categoryNav}${responsive ? ` ${styles.desktopHidden}` : ''}`} data-stuck={stuck || undefined}>
+      <span ref={markerRef} className={styles.categoryMarker} aria-hidden="true" />
+      <nav ref={navRef} aria-label={`${label} links`} className={styles.categoryNav} data-stuck={stuck || undefined}>
         <div className={styles.categoryLinks}>
-          {links.map(({ label, href }) => {
-            return href.startsWith('#')
-              ? <a key={href} href={href} aria-current={activeHref === href ? 'location' : undefined}>{label}</a>
-              : <MenuLink key={href} href={href}>{label}</MenuLink>;
-          })}
+          {links.map(({ label, href }) => <a key={href} href={href} aria-current={activeHref === href ? 'location' : undefined}>{label}</a>)}
         </div>
       </nav>
     </>

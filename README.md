@@ -11,17 +11,17 @@ prompts, fichas de evidencia y mejoras concretas identificadas en el repositorio
 
 Multidisciplinary portfolio of **Nick Soto Conde**, presenting data engineering and business automation, full-stack development, and robotics research and development with equal visual emphasis, grounded in mechatronics engineering.
 
-The homepage follows: **Projects → Scientific Contribution → Experience → Capabilities → Robotics & Publications → Profile → Contact**. The hero presents four entry points: Data & Automation, Full-Stack, Robotics R&D, and Scientific Contribution & Research Leadership. The project catalog retains its three engineering categories and selects one featured case per area. Experience shows all roles by default. Each case has a shareable page at `/projects/[id]`, with a conceptual architecture, personal contribution, outcome, and an explanation of available material. The 3D model loads only when opened in the robotics section.
+The portfolio is organized into **Home, Work, Personal Projects, Research, and Profile**. The hero presents four entry points: Data & Automation, Full-Stack, Robotics R&D, and Scientific Contribution & Research Leadership. The project catalog retains its three engineering categories and selects one featured case per area. Experience shows all roles by default. Each case has a shareable page at `/projects/[id]`, with a conceptual architecture, personal contribution, outcome, and an explanation of available material. The 3D model loads only when opened in the robotics section.
 
 Las tres variantes del resumen, la versión activa y el criterio para presentar el grado de bachiller se guardan en [el archivo editorial del perfil](docs/PROFILE_SUMMARY_VARIANTS.md).
 
-### Public layout and comparison previews
+### Responsive navigation
 
-Share the public URL without `version`. The same routes show the RSCH header at 768 CSS pixels and above, and MENU navigation below 768 CSS pixels. Both layouts share the category content and case URLs. Use `/?version=rsch` or `/?version=menu` to force one layout for review and access the comparison selector. See [the version-selector guide](docs/PORTFOLIO_VERSION_SWITCHER.md).
+The same routes show the desktop header at 768 CSS pixels and above, and bottom navigation below 768 CSS pixels. Home, Work, Personal Projects, Research, Profile, and project details share their URLs across viewport sizes.
 
 ### RSCH visual presentation
 
-In RSCH, scientific contribution is a fourth pillar in the introduction. The hero area badge scales proportionally to stay on one line. The compact scientific-review and research-director cards have been removed from the hero and reserved for future placement, with their data preserved in `academicService`; see [the hero presentation record](docs/RSCH_HERO_PRESENTATION.md). Their details appear at `#academic-service`, before professional experience; the Science navigation item and fourth hero card link there. `scientificContribution` supplies the editorial introduction, shared research methods, and their applications to the three engineering disciplines. Official roles, dates, affiliations, and publication metadata remain separate from this first-person narrative. See [the scientific positioning record](docs/SCIENTIFIC_CONTRIBUTION_POSITIONING.md).
+Scientific contribution is the fourth pillar in the introduction. The hero area badge scales proportionally to stay on one line. The Science navigation item and fourth hero card link to `/research#academic-service`. `scientificContribution` supplies the editorial introduction, shared research methods, and their applications to the three engineering disciplines. Official roles, dates, affiliations, and publication metadata appear in the entry details. See [the scientific positioning record](docs/SCIENTIFIC_CONTRIBUTION_POSITIONING.md).
 
 Project cards use conceptual system maps generated from each project's existing `flow`, with equal layouts and cyan, violet, and emerald accents for the three disciplines. These diagrams are editorial illustrations, not original project screenshots, CAD drawings, or proof of a production architecture. Full project context and evidence remain on the case pages.
 
@@ -73,7 +73,7 @@ The portfolio is structured according to rigorous engineering and scientific sta
    - *Kinematics Analysis of a 3DoF Hip Exoskeleton and Workspace Simulation* (CMAAE 2021).
    - *Mechatronic Exoskeletons for Hip Rehabilitation: A Schematic Review* (RCAE 2021).
    - Full scientific metadata, official author order, and one-click citation copy buttons in **IEEE**, **APA**, and **BibTeX**.
-8. **Scientific Contribution & Research Leadership** (before professional experience):
+8. **Scientific Contribution & Research Leadership** (in Research):
    - *Technical Program Committee (TPC) Member & Scientific Reviewer* at **ICCRE Japan** (2024, 2025, 2026).
    - *Director of Research* at **IEEE EMBS UNI** (2021).
    - The rover is presented as a team engineering project under Research; the hand prosthesis is listed under academic engineering projects.
